@@ -1,6 +1,7 @@
 // WORDGRAFT — lexicon: loads the wordlist, builds the lookup indexes.
-// The wordlist ships as game/data/words.txt (one word per line, 3-8 letters,
-// 31,355 real dictionary words) so the dossier source text stays small.
+// The wordlist ships as game/data/words.txt (one space-separated line,
+// 31,355 real dictionary words, 3-8 letters) so the dossier source text
+// stays small and the file counts as a single line of data.
 // For the single-file playtest copy, main.js passes the text inline instead.
 
 let WORDS = []; // sorted array of lowercase words
@@ -14,12 +15,12 @@ export function anagramSignature(word) {
   return [...word].sort().join('');
 }
 
-/** Parse raw wordlist text (one word per line) into the indexes. */
+/** Parse raw wordlist text (words separated by any whitespace) into the indexes. */
 export function buildLexiconIndex(text) {
   WORDS = [];
   WORD_SET = new Set();
   ANAGRAM_INDEX = new Map();
-  for (const raw of text.split('\n')) {
+  for (const raw of text.split(/\s+/)) {
     const w = raw.trim().toLowerCase();
     if (!/^[a-z]{3,8}$/.test(w)) continue;
     if (WORD_SET.has(w)) continue;
@@ -42,7 +43,7 @@ export function buildLexiconIndex(text) {
 export function buildCommonIndex(text) {
   COMMON_WORDS = [];
   const seen = new Set();
-  for (const raw of text.split('\n')) {
+  for (const raw of text.split(/\s+/)) {
     const w = raw.trim().toLowerCase();
     if (!/^[a-z]{3,8}$/.test(w) || seen.has(w)) continue;
     seen.add(w);
