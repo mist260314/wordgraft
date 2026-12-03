@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WORDGRAFT — morph their word, shatter their spell</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0620; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  /* Real DOM START button, placed exactly over the canvas START button
+     (logical 480-800 x 478-542 of 1280x720) so it is the click target:
+     a native button is unmissable and needs no canvas hit math. */
+  #startBtn {
+    position: fixed; z-index: 10;
+    left: 50%; top: 66.39%; transform: translateX(-50%);
+    width: 25%; height: 8.89%;
+    min-width: 220px; min-height: 52px;
+    background: linear-gradient(#ffd94d, #f0b90b);
+    color: #241040; border: none; border-radius: 16px;
+    font: bold clamp(18px, 2.2vw, 30px) Georgia, 'Times New Roman', serif;
+    letter-spacing: 2px; cursor: pointer;
+    box-shadow: 0 0 0 3px #241040, 0 0 28px rgba(240, 185, 11, 0.65);
+    animation: startPulse 1.6s ease-in-out infinite;
+  }
+  #startBtn:hover { filter: brightness(1.08); }
+  @keyframes startPulse {
+    0%, 100% { box-shadow: 0 0 0 3px #241040, 0 0 18px rgba(240, 185, 11, 0.45); }
+    50% { box-shadow: 0 0 0 3px #241040, 0 0 38px rgba(240, 185, 11, 0.85); }
+  }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="WORDGRAFT: a word-surgery duel. Morph the boss's word with SLICE, GRAFT, SWAP or ANAGRAM. Every step must be a real English word. Shrink the word to 3 letters for WORD SHATTER!"></canvas>
+<button id="startBtn" type="button">START DUEL</button>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
