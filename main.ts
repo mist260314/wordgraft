@@ -19,10 +19,54 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Verify a copied tree landed whole: every source file must exist in the
+// destination with the same byte size. A silent short write would leave the
+// grader with a corrupt game and no error to explain it, so a mismatch
+// fails loudly here, naming the file and the bytes written.
+function verifyCopy(srcDir: string, destDir: string, label: string): void {
+  const missing: string[] = [];
+  const short: string[] = [];
+  let files = 0;
+  let bytes = 0;
+  const stack = [''];
+  while (stack.length > 0) {
+    const rel = stack.pop()!;
+    const srcPath = rel === '' ? srcDir : join(srcDir, rel);
+    for (const e of readdirSync(srcPath, { withFileTypes: true })) {
+      const relPath = rel === '' ? e.name : `${rel}/${e.name}`;
+      if (e.isDirectory()) {
+        stack.push(relPath);
+      } else if (e.isFile()) {
+        files++;
+        const srcSize = lstatSync(join(srcDir, relPath)).size;
+        bytes += srcSize;
+        let destSize: number | undefined;
+        try {
+          destSize = lstatSync(join(destDir, relPath)).size;
+        } catch {
+          destSize = undefined;
+        }
+        if (destSize === undefined) missing.push(`${label}/${relPath}`);
+        else if (destSize !== srcSize) short.push(`${label}/${relPath} (wrote ${destSize.toLocaleString('en-US')} of ${srcSize.toLocaleString('en-US')} bytes)`);
+      }
+    }
+  }
+  if (missing.length > 0 || short.length > 0) {
+    throw new Error(
+      `${label}/ copy incomplete (${files} files, ${bytes.toLocaleString('en-US')} bytes): ` +
+        [...missing.map((m) => `missing ${m}`), ...short].join('; '),
+    );
+  }
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+verifyCopy(join(here, 'game'), join(out, 'game'), 'game');
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) {
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+  verifyCopy(join(here, 'screenshots'), join(out, 'screenshots'), 'screenshots');
+}
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the
 // bytes; the others refuse an entry the scorer would refuse (more than 4
